@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Mi Tienda | Inventario</title>
+
+<style>
+
+* {
+
+    box-sizing: border-box;
+
+}
+
+body {
+
+    font-family: Arial, sans-serif;
+
+    background: #f1f5f9;
+
+    margin: 0;
+
+    padding: 25px;
+
+    color: #1e293b;
+
+}
+
+header {
+
+    background: #7c3aed;
+
+    color: white;
+
+    text-align: center;
+
+    padding: 25px;
+
+    border-radius: 15px;
+
+}
+
+.container {
+
+    max-width: 1000px;
+
+    margin: 25px auto;
+
+    background: white;
+
+    padding: 25px;
+
+    border-radius: 15px;
+
+    box-shadow: 0 4px 15px #0001;
+
+}
+
+h2 {
+
+    color: #7c3aed;
+
+}
+
+.formulario {
+
+    display: grid;
+
+    grid-template-columns: repeat(2, 1fr);
+
+    gap: 12px;
+
+}
+
+input, select {
+
+    padding: 13px;
+
+    border: 1px solid #ddd;
+
+    border-radius: 8px;
+
+    width: 100%;
+
+}
+
+button {
+
+    padding: 13px;
+
+    background: #7c3aed;
+
+    color: white;
+
+    border: none;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+}
+
+button:hover {
+
+    background: #5b21b6;
+
+}
+
+.agregar {
+
+    grid-column: span 2;
+
+}
+
+.resumen {
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    gap: 15px;
+
+    margin: 25px 0;
+
+}
+
+.tarjeta {
+
+    flex: 1;
+
+    min-width: 180px;
+
+    background: #ede9fe;
+
+    padding: 20px;
+
+    border-radius: 12px;
+
+    text-align: center;
+
+}
+
+.tarjeta strong {
+
+    display: block;
+
+    font-size: 24px;
+
+    color: #6d28d9;
+
+    margin-top: 8px;
+
+}
+
+.tabla {
+
+    overflow-x: auto;
+
+}
+
+table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+    min-width: 600px;
+
+}
+
+th {
+
+    background: #7c3aed;
+
+    color: white;
+
+}
+
+th, td {
+
+    padding: 13px;
+
+    border-bottom: 1px solid #ddd;
+
+    text-align: center;
+
+}
+
+.eliminar {
+
+    background: #dc2626;
+
+}
+
+@media(max-width:600px) {
+
+    .formulario {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .agregar {
+
+        grid-column: span 1;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>🛍️ Mi Tienda</h1>
+
+    <p>Sistema de control de productos e inventario</p>
+
+</header>
+
+<div class="container">
+
+<h2>Registrar producto</h2>
+
+<div class="formulario">
+
+<input id="producto" type="text" placeholder="Nombre del producto">
+
+<select id="categoria">
+
+<option value="">Selecciona categoría</option>
+
+<option>Electrónica</option>
+
+<option>Ropa</option>
+
+<option>Alimentos</option>
+
+<option>Accesorios</option>
+
+<option>Otros</option>
+
+</select>
+
+<input id="precio" type="number" placeholder="Precio ($)" min="0" step="0.01">
+
+<input id="cantidad" type="number" placeholder="Cantidad disponible" min="0" step="1">
+
+<button class="agregar" onclick="agregarProducto()">
+
++ Agregar producto
+
+</button>
+
+</div>
+
+<div class="resumen">
+
+<div class="tarjeta">
+
+Productos registrados
+
+<strong id="totalProductos">0</strong>
+
+</div>
+
+<div class="tarjeta">
+
+Unidades disponibles
+
+<strong id="totalUnidades">0</strong>
+
+</div>
+
+<div class="tarjeta">
+
+Valor del inventario
+
+<strong id="valorInventario">$0.00</strong>
+
+</div>
+
+</div>
+
+<h2>Inventario de productos</h2>
+
+<div class="tabla">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Producto</th>
+
+<th>Categoría</th>
+
+<th>Precio</th>
+
+<th>Cantidad</th>
+
+<th>Total</th>
+
+<th>Acción</th>
+
+</tr>
+
+</thead>
+
+<tbody id="listaProductos">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let productos = [];
+
+function agregarProducto() {
+
+let nombre = document.getElementById("producto").value.trim();
+
+let categoria = document.getElementById("categoria").value;
+
+let precio = document.getElementById("precio").value;
+
+let cantidad = document.getElementById("cantidad").value;
+
+if(!nombre || !categoria || precio === "" || cantidad === "") {
+
+alert("Completa todos los campos");
+
+return;
+
+}
+
+precio = Number(precio);
+
+cantidad = Number(cantidad);
+
+if(!Number.isFinite(precio) || precio < 0 ||
+
+   !Number.isInteger(cantidad) || cantidad < 0) {
+
+alert("Introduce un precio y una cantidad válidos");
+
+return;
+
+}
+
+productos.push({
+
+nombre,
+
+categoria,
+
+precio,
+
+cantidad
+
+});
+
+document.getElementById("producto").value = "";
+
+document.getElementById("categoria").value = "";
+
+document.getElementById("precio").value = "";
+
+document.getElementById("cantidad").value = "";
+
+mostrarProductos();
+
+}
+
+function mostrarProductos() {
+
+let tabla = document.getElementById("listaProductos");
+
+tabla.innerHTML = "";
+
+let unidades = 0;
+
+let valor = 0;
+
+productos.forEach((p, i) => {
+
+let total = p.precio * p.cantidad;
+
+unidades += p.cantidad;
+
+valor += total;
+
+let fila = document.createElement("tr");
+
+[p.nombre, p.categoria,
+
+"$" + p.precio.toFixed(2),
+
+p.cantidad,
+
+"$" + total.toFixed(2)].forEach(texto => {
+
+let celda = document.createElement("td");
+
+celda.textContent = texto;
+
+fila.appendChild(celda);
+
+});
+
+let accion = document.createElement("td");
+
+let boton = document.createElement("button");
+
+boton.textContent = "Eliminar";
+
+boton.className = "eliminar";
+
+boton.onclick = () => {
+
+productos.splice(i, 1);
+
+mostrarProductos();
+
+};
+
+accion.appendChild(boton);
+
+fila.appendChild(accion);
+
+tabla.appendChild(fila);
+
+});
+
+document.getElementById("totalProductos").textContent =
+
+productos.length;
+
+document.getElementById("totalUnidades").textContent =
+
+unidades;
+
+document.getElementById("valorInventario").textContent =
+
+"$" + valor.toFixed(2);
+
+}
+
+</script>
+
+</body>
+
+</html>
